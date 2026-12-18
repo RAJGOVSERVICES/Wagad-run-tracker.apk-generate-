@@ -1,0 +1,6 @@
+{
+  "name": "Wagad Run Tracker",
+  "description": "Advanced running tracker with GPS exact km/meters tracking, background run mode, alarms, daily running targets & routines, music player, health checkup, and monthly PDF report export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
