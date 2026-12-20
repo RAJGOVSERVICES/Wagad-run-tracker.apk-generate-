@@ -43,11 +43,8 @@ jobs:
 
     - name: Create temporary debug keystore
       run: |
-        KEYSTORE_PATH="debug.keystore"
-        if [ -f "$KEYSTORE_PATH" ]; then
-          echo "Debug keystore already exists at $KEYSTORE_PATH"
-        else
-          echo "Generating temporary debug keystore..."
+        for KEYSTORE_PATH in "debug.keystore" "app/debug.keystore"; do
+          echo "Generating temporary debug keystore at $KEYSTORE_PATH..."
           keytool -genkey -v \
             -keystore "$KEYSTORE_PATH" \
             -storepass android \
@@ -57,13 +54,8 @@ jobs:
             -keysize 2048 \
             -validity 10000 \
             -dname "CN=Android Debug, O=Android, C=US"
-          if [ -f "$KEYSTORE_PATH" ]; then
-            echo "Successfully generated debug.keystore"
-          else
-            echo "Error: Failed to generate debug.keystore"
-            exit 1
-          fi
-        fi
+        done
+        ls -la debug.keystore app/debug.keystore
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
