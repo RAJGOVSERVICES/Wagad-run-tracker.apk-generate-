@@ -26,7 +26,6 @@ jobs:
       run: |
         java -version
         echo "JAVA_HOME=$JAVA_HOME"
-        # Check active Java version
         JAVA_VERSION=$(java -version 2>&1 | awk -F '"' '/version/ {print $2}')
         echo "Active Java version: $JAVA_VERSION"
         MAJOR_VERSION=$(echo "$JAVA_VERSION" | awk -F. '{print $1}')
@@ -39,10 +38,8 @@ jobs:
           exit 1
         fi
 
-    - name: Setup Gradle 9.3.1
+    - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v3
-      with:
-        gradle-version: '9.3.1'
 
     - name: Create temporary debug keystore
       run: |
@@ -68,8 +65,11 @@ jobs:
           fi
         fi
 
-    - name: Build debug APK
-      run: gradle :app:assembleDebug --stacktrace --no-daemon
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Build debug APK with gradlew
+      run: ./gradlew assembleDebug --stacktrace --no-daemon
 
     - name: Verify the APK
       run: |
@@ -87,7 +87,7 @@ jobs:
         case "$APK_PATH" in
           *.apk) echo "Valid .apk extension confirmed." ;;
           *) echo "Error: File does not have .apk extension"; exit 1 ;;
-        end
+        esac
         echo "APK verification passed successfully."
 
     - name: Upload Actions Artifact
@@ -141,7 +141,6 @@ APK is signed only with a temporary debug keystore." \
         echo "Direct APK URL: $DIRECT_URL"
         echo "Actions Artifact: app-debug-apk (remains available as a backup)"
         
-        # Write to step summary
         {
           echo "### DIRECT APK DOWNLOAD"
           echo "Permanent direct download URL for the latest debug APK:"
